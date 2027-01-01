@@ -28,6 +28,9 @@
 3. [#3 私产拦截挂在 ForbidUtility.IsForbidden 上是否覆盖足够？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/3)
 4. [#4 通胀控制：缺口 + 上限 + 价格因子反噬够不够？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/4)
 5. [#5 是否允许玩家锁定某户的住宅，避免自动分配打乱布局？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/5)
+6. [#6 缺陷：记账约定不一致 / 税率倍率死参数 / 工资双来源（架构审计发现）](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/6)
+
+> 每个 Issue 都已附上 V1.0 架构审计的补充结论（注释），可直接对照代码复核。
 
 ## 一句话现状
 已落地：每日供需价格、户账本与租佃税、缴税 / 采购 / 卖盈余三条跑腿循环、商队向居民收购、金银双币结算、
