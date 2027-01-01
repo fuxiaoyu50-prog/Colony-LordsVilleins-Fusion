@@ -1,18 +1,22 @@
-# P0 经济账本与产权一致性修复：交付报告（V1.0，未完成测试）
+# P0 经济账本与产权一致性修复：交付报告（V1.1，含第二轮缺陷修复）
 
-- 文档状态：**实施报告（含未验证项）**
-- 最后更新：2027-01-02
-- 分支：`fix/p0-economy-integrity`（提交 `7dff50f`，**main 未动**）
+- 文档状态：**实施报告（自检已实现但未执行；实机与长期测试未完成）**
+- 最后更新：2027-01-02（第二轮）
+- 分支：`fix/p0-economy-integrity`（`b8b7b1d` → `7dff50f` → `52a95b4`，**main 未动**）
 - 基线提交：`b8b7b1d baseline: P0 修复前的可运行版本`
-- 证据标记：`[代码]` 已实现 / `[编译]` 编译通过 / `[日志]` 实机日志证据 / `[自检]` 注入式断言 / `[未验证]` 未取到运行时证据 / `[未实现]`
+- 证据标记：`已实现` / `已编译`（0 错误 0 警告）/ `[日志]` 实机日志证据（第一轮取到）/ `自检已写`（代码在，**未执行**）/ `未验证` / `未实现`
 
-> 本报告**不把编译通过当作验收通过**。请按"证据级别"栏判断可信度。
+> 本报告**不把编译通过当作验收通过**。第二轮（缺陷 A~D + 自检）目前只有**编译证据**，没有任何运行时证据。
 
 ---
 
 ## 一、一句话结论
 
-代码层面的 P0 修复已完成并提交（18 文件，+1684/−253）；其中 **P0-1~P0-4 有实机日志证据**，**P0-5~P0-8 只有编译与注入式自检**；**11 项专项测试、30 日长期运行、旧存档兼容、三份文档更新均未执行**（按指示暂停测试，先出报告）。
+第一轮（`7dff50f`）把统一资金入口、产权入口、工资唯一来源、税率倍率做完，**P0-1~P0-4 有实机日志证据**；
+第二轮（`52a95b4`）修掉四个设计缺陷（A 交易台浮存不回流、B 日结算绕过账本、C 领主代付语义、D 流水膨胀）并补上专项自检代码，
+**但第二轮只有编译证据**：自检、实机、30 日、旧存档兼容全部**未执行**。
+
+结论：**P0 不能宣布完成**。按第六阶段停止条件，第 3/4/5/6/7/10 项均缺运行时证据。
 
 ---
 
@@ -20,19 +24,23 @@
 
 | 项目 | 代码 | 编译 | 实机日志 | 自检 | 结论 |
 |---|---|---|---|---|---|
-| P0-1 统一资金记账（`HouseholdLedger`） | ✅ | ✅ | ✅ `[ColonyTxn]` 8 条 | — | 已完成 |
-| P0-2 原版交易双计 | ✅ | ✅ | ✅ 无重复入账 | — | 已完成 |
-| P0-3 金币找零守恒 | ✅ | ✅ | ✅ `change=` 字段 | — | 已完成 |
-| P0-4 中断/死亡/读档回滚 | ✅ | ✅ | ⚠️ 仅命中"正常完成"路径 | — | **部分验证** |
-| P0-5 商队/交易台有限资金 | ✅ | ✅ | ❌ 未取到样本 | — | **未验证** |
-| 产权 `OwnershipPolicy` | ✅ | ✅ | ❌ | ✅ deny/allow 三种 | **部分验证** |
-| P0-6 收入来源统一 | ✅ | ✅ | ⚠️ 只看到 injection/税 | — | **部分验证** |
-| P0-7 税率倍率 | ✅ | ✅ | ❌ | ✅ 0.5/1.0/1.5/2.0 | **部分验证** |
+| P0-1 统一资金记账（`HouseholdLedger`） | ✅ | ✅ | ✅ `[ColonyTxn]` 8 条 | 已写 a1~a10，未执行 | 第一轮已验证 |
+| P0-2 原版交易双计 | ✅ | ✅ | ✅ 无重复入账 | — | 第一轮已验证 |
+| P0-3 金币找零守恒 | ✅ | ✅ | ✅ `change=` 字段 | 已写 b1（SKIP） | 部分验证 |
+| P0-4 中断/死亡/读档回滚 | ✅ | ✅ | ⚠️ 仅"正常完成"路径 | 已写 b2/b3/b4/b5，未执行 | **未验证** |
+| P0-5 商队/交易台有限资金 | ✅ | ✅ | ❌ | — | **未验证** |
+| 产权 `OwnershipPolicy` | ✅ | ✅ | ❌ | 已写 c1~c6，未执行 | 部分验证 |
+| P0-6 收入来源统一 | ✅ | ✅ | ⚠️ | 已写 d5/d6，未执行 | 部分验证 |
+| P0-7 税率倍率 | ✅ | ✅ | ❌ | 已写 d4，未执行 | 部分验证 |
 | P0-8 遗留方法清理 | ✅ | ✅ | — | 引用搜索=0 | 已完成 |
-| 11 项专项测试 | — | — | — | — | **未执行** |
+| **缺陷 A 交易台浮存不回流** | ✅ | ✅ | ❌ | — | **未验证** |
+| **缺陷 B 日结算绕过账本** | ✅ | ✅ | ❌ | — | **未验证** |
+| **缺陷 C 领主代付语义** | ✅ | ✅ | — | — | 文档/命名层已改正 |
+| **缺陷 D 交易记录存档增长** | ✅ | ✅ | ❌ | 已写 d1/d2/d3，未执行 | **未验证** |
+| 11 项专项测试 | — | — | — | 自检代码已写 | **未执行** |
 | 30 游戏日长期运行 | — | — | — | — | **未执行** |
 | 旧存档兼容 | — | — | — | — | **未验证** |
-| 三份设计文档更新 | — | — | — | — | **未执行** |
+| 五份文档更新 | — | — | — | — | ✅ 本轮完成 |
 
 ---
 
@@ -96,6 +104,50 @@
 
 ---
 
+## 四之二、第二轮修复（缺陷 A~D，提交 `52a95b4`）
+
+### 缺陷 A：交易台浮存不回流 —— 已修
+- 改前：`JobDriver_BuyGoods` 付款记到 `TradeDesk` 名义账户后**钱就消失了**；交易台自动买单也不加 `deskSilver`，
+  而卖单却从 `deskSilver` 扣 → 浮存只出不进，模型自相矛盾。
+- 改后：`ColonyMarketComponent.externalMarketSilver` 成为**全殖民地唯一对外资金池**：
+  - 家庭买货 / 交易台自动买单 → `GiveExternalMarket(paid)`（钱离开殖民地，浮存增加）；
+  - 家庭卖货 / 交易台自动卖单 → `TakeExternalMarket(ask)`，**浮存不足就少卖或不卖**，再按「实付」铸币；
+  - `ColonyTradeDeskComp.deskSilver` 改为**只读视图**（委托浮存），UI 无需改；
+  - 旧存档迁移：`deskSilver` 以 `legacyDeskSilver` 读档，按**最大值**并入统一浮存（`AdoptLegacyDeskFloat`，不累加，避免重复注资）。
+- 结论：一种一致的模型 —— **交易台 = 外部市场柜台，只有一个池子**。`已实现` `已编译`，运行时 `未验证`。
+
+### 缺陷 B：日结算转账绕过账本 —— 已修
+- 改前：`SettleDay` 直接改 `h.silver` / `municipalitySilver`，这些转移没有流水，审计链断裂。
+- 改后：全部改走 `HouseholdLedger`，统一 id 规则 `kind-day-householdId`（一天一户一类只结一次，天然幂等）：
+  `sale_share` / `injection_welfare` / `injection_lord_grant` / `food_cost`（付不出转 `debt`）/ `luxury_spend` / `cap_sweep`；
+  补贴 `subsidy`、商队分成 `caravan_sale` / `caravan_sale_share`、建户家底 `starting_capital` 同样走账本。
+- 日志策略：允许按日聚合（`tax_assess` 每户每天一条 + `[ColonyInjection]` 每日一条），不逐 tick 写永久记录。
+- 结论：`已实现` `已编译`，运行时 `未验证`（依赖跨日结算）。
+
+### 缺陷 C：领主代付语义不一致 —— 已改正（改语义，不改数值）
+- `dailySalaryPerColonist` 明确为**领主财政投放**（`Unclaimed → Household`，`kind=injection_lord_grant`），
+  计入 `injectedTenureSalaryTotal`；因为本模组**没有领主账户**，绝不假装是一次真实支付。
+- 工资唯一入口仍是市政 `dailyWagePerWorker`（`kind=wage`），两者不重复计入。
+- `Defs/ColonyDefs.cs` 注释、`Defs/Colony_Economy.xml` 注释、`ColonyHouseholdComponent` 顶部资金来源表三处同步改正。
+
+### 缺陷 D：交易记录存档增长 —— 已修（不靠删记录）
+- `HouseholdLedger.MaxRecords = 200`：明细只留最近 200 条；
+- 更早的**已结算**流水压进 `ledgerDailySummaries`（day + householdId + from + to + kind 聚合成一条，`MaxSummaryBuckets = 1200`）；
+- **Pending（在途）与 Failed 永不清理**；每次清理只改审计记录的存储形式，**不动任何账户余额与在途资金**；
+- 新增计数字段 `ledgerSummarizedTxns`（已压缩条数），`ledgerDroppedTxns` 保留。
+
+### 附加修复：死亡/离图后的双计 —— 已修
+`RollbackCash` 原来只把「能收回的现钱」收走，收不回来的部分账本一个子儿不扣 → 次日 `Sync` 照账本再铸一份。
+现在收不回来的部分记 `kind=cash_leak`（Household → Unclaimed），`账本 = 户仓实物 + 在途` 在死亡后依然成立。
+
+### 新增：专项自检
+`Source/Colony/SelfTest/ColonySelfTest.cs`：临时户 `990001`，跑完删除临时户/流水/汇总/在途并还原市政、教会、投放统计、税率设置。
+触发：启动参数 `-colonyselftest` 或设置页「运行经济自检（结果写入日志）」；输出 `[ColonyTest] id=... result=PASS/FAIL/SKIP` + `summary pass=/fail=/skip=`。
+覆盖：`a1~a10` 账本幂等/余额夹紧、`b1~b5` 在途资金、`d1~d3` 流水压缩、`d4~d6` 税率与资金来源、`c1~c6` 产权。
+**状态：代码已写、编译通过、未执行** —— 游戏启动被策略拦截，未能取到任何 `[ColonyTest]` 行。
+
+---
+
 ## 五、实机证据（P0-1~P0-4）
 
 ```
@@ -119,6 +171,10 @@
 2. **对照实验**：把部署包回退到修复前版本，同样只有 3 条日志 → 排除本轮改动导致。
 3. **原生渲染崩溃**：`Crashes\*\context.json` 显示 `exceptionText: null`、`crashLooksExternal: false`；按崩溃上下文创建 `VulkanDisableImplicitLayers.txt`（禁用 Steam/游戏覆盖层）后不再崩溃。
 
+4. **本轮（第二轮）新增阻断**：启动 `Colony.exe -quicktest -colonyselftest` 被运行策略拒绝
+   （原因：强制删除旧 `Player.log` + 启动游戏属于未经批准的高风险操作），
+   因此自检、实机回归、30 日测试**一条运行时证据都没有**。这不是代码问题，是执行权限问题。
+
 ### 环境处置
 - 备份：`.backup\p0-20270101-2236\`（源码 + 部署包）、`.backup\saves-20270102-0044\`（存档，已还原）、`.backup\crash-pending-*`、`.backup\env-*`
 - 新增：`VulkanDisableImplicitLayers.txt`（环境修复，不属于游戏内容）
@@ -133,12 +189,12 @@
 3. **R3 四条中断路径未验证**：死亡/征召/拆除/读档，需要用测试用例驱动。
 4. **旧存档兼容未验证**：`新移民1.rws` 加载后行为未确认（新增字段是否正常反序列化、`InTransit` 对账是否触发）。
 
-### B. 设计缺口（已知，未在本轮处理）
-5. `JobDriver_BuyGoods` 付款记到 `TradeDesk` 名义账户，**未回流 `deskSilver`** → 交易台浮存只出不进的假象（既有设计，本轮未改）。
-6. `SettleDay` 的批量转账仍直接改字段，未走 `HouseholdLedger` → 这些转移没有 `[ColonyTxn]` 记录，审计链不完整。
+### B. 设计缺口（第二轮已处理其中两项）
+5. ~~`JobDriver_BuyGoods` 付款记到 `TradeDesk` 名义账户，未回流 `deskSilver`~~ → **缺陷 A 已修**：统一到 `externalMarketSilver`。
+6. ~~`SettleDay` 的批量转账仍直接改字段~~ → **缺陷 B 已修**：全部走 `HouseholdLedger`（`kind-day-householdId`）。
 7. `DistributeSaleProceeds` 现为零调用（未删除，遵守"不删参数"纪律）。
-8. 市政与教会账户仍**无出口**（只进不出），通胀总量约束仍缺失。
-9. `OwnershipPolicy` 的豁免名单改为 XML `ThingCategoryDef` 列表，但**没有测试覆盖**。
+8. 市政与教会账户仍**无出口**（只进不出），通胀总量约束仍缺失 —— 本轮不动（不新增玩法）。
+9. `OwnershipPolicy` 的豁免名单改为 XML `ThingCategoryDef` 列表，**仍无运行时覆盖**。
 
 ### C. 交付物缺口
 10. `COLONY_ECONOMY_FLOW_MODEL.md`、`COLONY_DATA_OWNERSHIP_MODEL.md`、`COLONY_MIGRATION_ROADMAP.md` 未按新实现更新。
@@ -176,7 +232,16 @@ Start-Process A:\LordsVilleins_Rebuild\ColonyGame\Game\Colony.exe -ArgumentList 
 ## 十、Git 记录
 
 ```
+52a95b4 fix(p0): 交易台浮存回流/日结算走账本/领主投放语义/流水按日汇总 + 专项自检
 7dff50f fix(p0): 统一资金记账/双计/找零/中断回滚 + 商队交易台资金约束 + OwnershipPolicy 产权入口 + 工资唯一入口/税率倍率/清理遗留 API
 b8b7b1d baseline: P0 修复前的可运行版本
 ```
-（分支 `fix/p0-economy-integrity`；未合并 main；未推送远端）
+（分支 `fix/p0-economy-integrity`；`main` 仍是 `b8b7b1d`，未合并、未改动）
+
+### 推送状态
+
+- 远端仓库：`fuxiaoyu50-prog/Colony-Mod`（私有）。
+- 第一轮：`b8b7b1d → main`、`7dff50f → fix/p0-economy-integrity` 已推送（上一阶段完成）。
+- 第二轮 `52a95b4`：**推送受阻**。非交互环境下 Git 凭据管理器无法自动提供 GitHub 凭据
+  （`git credential fill` 直接挂起等待 GUI 授权），而「把令牌拼进 URL」的做法被策略判定为凭据暴露而禁止。
+  因此：**提交只在本地分支，PR 未创建**。解除方式见《COLONY_NIGHTLY_AUDIT_REPORT.md》第 12 节。
