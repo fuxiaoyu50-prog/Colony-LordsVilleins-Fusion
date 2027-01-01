@@ -19,8 +19,17 @@
 | [游戏分析-Lords与RimWorld.md](游戏分析-Lords与RimWorld.md) | 两款游戏的功能 / 玩法 / 特点拆解，各自的经济与 AI 结构，以及「融合」时的可行边界与风险 |
 | [文件位置清单.md](文件位置清单.md) | 源码、Defs、产物、日志、备份的实际路径与常用命令 |
 
-## 一句话现状
+## 待讨论（Issues）
 
+设计上最需要外部意见的 5 个问题已开成 Issue，欢迎直接在那里讨论：
+
+1. [#1 户账本 + 户仓对账模型会不会长期漂移？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/1)
+2. [#2 多个自定义 JobGiver 插入 ThinkTree 后，如何避免挤掉原版需求？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/2)
+3. [#3 私产拦截挂在 ForbidUtility.IsForbidden 上是否覆盖足够？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/3)
+4. [#4 通胀控制：缺口 + 上限 + 价格因子反噬够不够？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/4)
+5. [#5 是否允许玩家锁定某户的住宅，避免自动分配打乱布局？](https://github.com/fuxiaoyu50-prog/Colony-LordsVilleins-Fusion/issues/5)
+
+## 一句话现状
 已落地：每日供需价格、户账本与租佃税、缴税 / 采购 / 卖盈余三条跑腿循环、商队向居民收购、金银双币结算、
 工资与房产税、住户区（玩家划区 + NPC 自主认领 + 搬家）、私产取用拦截、户仓实物对账、缴税与买货的「真实搬钱」。
 
