@@ -181,7 +181,7 @@ L&V 的产权之所以好玩，是因为它把四件事拆开了。Colony 必须
 
 | 编号 | 漏洞 | 现状 | 证据 |
 |---|---|---|---|
-| O-1 | 私产拦截只挂 `IsForbidden` | `OwnershipPolicy` 成为唯一入口，`ColonyGoodsCatalog` / `PropertyUtility` / 交易台 / 商队全部改为问它 | `已实现` `已编译`；自检 `c1~c6` `未执行` |
+| O-1 | 私产拦截只挂 `IsForbidden` | `OwnershipPolicy` 成为唯一入口，`ColonyGoodsCatalog` / `PropertyUtility` / 交易台 / 商队全部改为问它；**个人物品判定已提到 `Map==null` 早退之前**（否则随身物品会被 `not_on_map` 放行） | `已实现` `已编译` `[自检 PASS c1~c4/c6]` |
 | O-2 | 卖盈余扫全图取货 | `JobDriver_SellSurplus` 取货前过 `AccessKind.Sell`；外部市场浮存不足则少卖/不卖 | `已实现` `已编译`；运行时 `未验证` |
 | O-3 | 商队收购扫全图取货 | `ColonyCaravanTradeComponent.TryFulfil` 取货前过 `AccessKind.Trade` | `已实现` `已编译`；运行时 `未验证` |
 | O-4 | 交易台买单销毁全图银币 | 交易台买单只动**公共银币/外部市场浮存**，不动住户区私房钱（`OwnershipPolicy` + 浮存模型） | `已实现` `已编译`；运行时 `未验证` |

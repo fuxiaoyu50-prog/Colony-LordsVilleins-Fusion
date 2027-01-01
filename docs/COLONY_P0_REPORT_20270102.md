@@ -12,11 +12,13 @@
 
 ## 一、一句话结论
 
-第一轮（`7dff50f`）把统一资金入口、产权入口、工资唯一来源、税率倍率做完，**P0-1~P0-4 有实机日志证据**；
-第二轮（`52a95b4`）修掉四个设计缺陷（A 交易台浮存不回流、B 日结算绕过账本、C 领主代付语义、D 流水膨胀）并补上专项自检代码，
-**但第二轮只有编译证据**：自检、实机、30 日、旧存档兼容全部**未执行**。
+第一轮（`7dff50f`）建成统一资金入口、产权入口、工资唯一来源、税率倍率；
+第二轮（`52a95b4`）修掉缺陷 A~D 并补上专项自检（当时只有编译证据）；
+第三轮（自检实机执行）**跑通 27 条断言（pass=27 / fail=0 / skip=6）**，并因此**发现并修复了两个新缺陷**：
+缺陷 E —— `SettleCashPayment` 先 `DebitHousehold` 再 `Commit`，每笔现金付款（缴税/买货）多扣一份、钱凭空消失；
+缺陷 F —— `OwnershipPolicy` 把 `Map==null` 早退放在个人物品判定之前，穿在身上/装进背包的货一律被放行。
 
-结论：**P0 不能宣布完成**。按第六阶段停止条件，第 3/4/5/6/7/10 项均缺运行时证据。
+结论：**自动化专项测试已通过**；实机回归（商队/交易台/中断/死亡/读档）、30 日长期运行、旧存档全字段兼容仍未完成，**P0 仍不可宣布完成**。
 
 ---
 
@@ -145,6 +147,57 @@
 触发：启动参数 `-colonyselftest` 或设置页「运行经济自检（结果写入日志）」；输出 `[ColonyTest] id=... result=PASS/FAIL/SKIP` + `summary pass=/fail=/skip=`。
 覆盖：`a1~a10` 账本幂等/余额夹紧、`b1~b5` 在途资金、`d1~d3` 流水压缩、`d4~d6` 税率与资金来源、`c1~c6` 产权。
 **状态：代码已写、编译通过、未执行** —— 游戏启动被策略拦截，未能取到任何 `[ColonyTest]` 行。
+
+---
+
+## 四之三、第三轮：自检实机执行结果与新发现的两个缺陷
+
+### 执行记录
+
+- 启动：`Colony.exe -quicktest -colonyselftest`，工作目录 `A:\LordsVilleins_Rebuild\ColonyGame\Game`
+- 载入存档：`新移民1.rws`（14,252,522 字节，2027-01-01 20:55）
+- 部署 DLL SHA256：`3E52D9CA4952DA0A73D5FA1A07A7CF1857AA3D801F3E8D73D1EA20342A22D0B3`
+- 结果：`[ColonyTest] summary pass=27 fail=0 skip=6 result=PASS`
+- 日志无 `Exception / NullReference / XML error / Could not find`；
+  `Harmony 补丁已应用`、`Defs` 正常、`住户区设计器已注册` 均正常输出。
+
+### 自检覆盖（PASS 27）
+
+账本 `a1~a10`（转账/余额夹紧/重复 Commit/Commit 后回滚/重复回滚/回滚后 Commit/ID 唯一/十笔连续/金币折开/微小金额拒绝）、
+在途 `b1~b5`（付款只扣一次/孤儿在途记 `cash_leak`/重复回滚幂等/注销不存在/在途汇总）、
+流水 `d1~d3`（Pending 不被压缩/已结算进日汇总/明细上限只对可清理记录生效）、
+税率与来源 `d4~d6`（0.5/1/1.5/2 → 50/100/150/200；市政为 0 发不出工资；福利只增投放统计）、
+日结算幂等 `e1`（同一天同一户同一类只结一次）、
+产权 `c1~c4,c6`（他人在身上的货 deny / 外部对手方 deny / 本人 allow / 口粮药品豁免 / 空引用安全）。
+
+### SKIP 6 及原因
+
+`c5`（地图上找不到非住户区散货）、`c7~c11`（该存档没有「有主住户区内的物品」）——
+需要一份住户区里放了家具/建材的存档才能覆盖，留待实机回归。
+
+### 新发现缺陷 E：现金付款双扣（已修）
+
+- 现象：自检 `b1` 首次运行 `FAIL hh=40.0(want 70)`——户里有 100 银，付 30 银后只剩 40 银。
+- 原因：`HouseholdLedger.SettleCashPayment` 先 `DebitHousehold(h, amount)` 扣一次，随后 `Begin/Commit` 的
+  `ApplyMovement` 又 `TakeAccount(Household)` 扣一次，而收款方只收到一次 → **每笔现金付款有 50% 金额直接消失**。
+  缴税、买货、任何 `SettleCashPayment` 路径都受影响。
+- 修复：删掉显式 `DebitHousehold`，只保留 `Begin/Commit` 作为唯一一次账本变动；
+  `paid` 改为 `min(amount, 户内可付)` 先算出来（供找零与日志），`Commit` 内部再夹紧一次。
+- 复测：`b1_payment_debits_once result=PASS paid=30.0 hh=70.0 muni=30.0`。
+
+### 新发现缺陷 F：随身物品产权绕过（已修）
+
+- 现象：自检 `c1/c2` 首次运行 `FAIL ... reason=not_on_map`——别人身上的衣服，任何小人/商队都能"取走"。
+- 原因：`OwnershipPolicy.CanAccess` 里 `Map map = thing.Map; if (map == null) return true;` 位于「个人物品」判定**之前**；
+  穿在身上/装进背包的 `Thing` 的 `Map` 为 null，于是永远走 `not_on_map` 放行。
+- 修复：把「个人物品（`HolderOf`）」判定提到 `Map == null` 早退之前；`Map` 判定保留给真正离图的散货。
+- 复测：`c1 deny owner=PersonalProperty reason=carried_by_other`、`c3 allow reason=carried_by_self` 均 PASS。
+
+### 对结论的影响
+
+这两个缺陷都属于"账本该对而没对上/产权该拦而没拦"，正是本轮自检存在的意义；
+它们**不是本轮新引入的**（缺陷 E 在 `7dff50f` 的 `SettleCashPayment` 里就存在，缺陷 F 是 `OwnershipPolicy` 首版顺序问题），
+但**没有被第一轮实机日志发现**，说明"看日志没有异常"不能替代断言。
 
 ---
 

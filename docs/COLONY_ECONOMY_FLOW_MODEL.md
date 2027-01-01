@@ -112,7 +112,7 @@ flowchart TD
 | 编号 | 回收源 | 代码位置 | 说明 | 状态 |
 |---|---|---|---|---|
 | K1 | 家庭生活成本 | `SettleDay` → `PostDayTransfer("food_cost", Household → Unclaimed)` | **纯销毁**，付不出的部分转 `debt`（与旧行为一致） | `已实现` `已编译` / `未验证` |
-| K2 | 缴税销毁现钱 | `JobDriver_PayTaxes` → `HouseholdLedger.SettleCashPayment` | 销毁实物 + 账本扣「实付」，净效果是转账 | `已实现` `已编译` `[日志]`(P0 第一轮) |
+| K2 | 缴税销毁现钱 | `JobDriver_PayTaxes` → `HouseholdLedger.SettleCashPayment` | 销毁实物 + 账本**只扣一次**（`Begin/Commit`），净效果是转账；自检 `b1` 验证 `100→70`、市政 `0→30` | `已实现` `已编译` `[自检 PASS]` |
 | K3 | 户仓收走多余实物 | `HouseholdTreasury.TakeCoins` | 账本 < 实物时回收 | `已实现` |
 | K4 | 买单付款出殖民地 | `ColonyTradeDeskComp` / `JobDriver_BuyGoods` → `GiveExternalMarket(paid)` | 钱离开殖民地进外部市场浮存，**不再凭空消失** | `已实现` `已编译` / `未验证` |
 | K5 | 买货销毁现钱 | `JobDriver_BuyGoods` → `ConsumeFromInventory` | 与账本扣减配对 | `已实现` `已编译` `[日志]`(P0 第一轮) |
