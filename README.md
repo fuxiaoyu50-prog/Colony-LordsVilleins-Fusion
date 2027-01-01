@@ -34,3 +34,17 @@
 工资与房产税、住户区（玩家划区 + NPC 自主认领 + 搬家）、私产取用拦截、户仓实物对账、缴税与买货的「真实搬钱」。
 
 未落地：卖货收钱与商队付款的物理化、工分制工资、工作台/商铺的家庭经营权、法律与阶层（L&V 的政体层）。
+
+## 设计文档（V1.0）
+
+> 均为**设计稿**：未实现部分已逐条标注（`[代码]` / `[日志]` / `[设计]` / `[未实现]` / `[未验证]`），
+> 「编译通过」不作为「玩法闭环」的证据。
+
+| 文档 | 内容 |
+|---|---|
+| [COLONY_MASTER_DESIGN_V1.md](docs/COLONY_MASTER_DESIGN_V1.md) | 总体设计：定位、玩法循环、五层系统、与 L&V 及《边境新村》的对应、领主化身、设计红线、引擎约束 |
+| [COLONY_SYSTEM_DEPENDENCY_MAP.md](docs/COLONY_SYSTEM_DEPENDENCY_MAP.md) | 系统依赖图：硬依赖 / 软依赖 / 可并行组 / 开发先后 / 依赖反模式 |
+| [COLONY_DATA_OWNERSHIP_MODEL.md](docs/COLONY_DATA_OWNERSHIP_MODEL.md) | 数据所有权：土地 / 建筑 / 经营权 / 劳动者四权分离，以及当前实现的五个所有权漏洞 |
+| [COLONY_ECONOMY_FLOW_MODEL.md](docs/COLONY_ECONOMY_FLOW_MODEL.md) | 经济流：全部货币生成点与回收点的代码位置、四条重复生成货币的路径、通胀监控指标与阈值 |
+| [COLONY_AI_SCHEDULING_MODEL.md](docs/COLONY_AI_SCHEDULING_MODEL.md) | AI 调度：原版生存 AI 与 4 个经济 JobGiver 的协作现状，以及「家庭级任务调度器」设计 |
+| [COLONY_MIGRATION_ROADMAP.md](docs/COLONY_MIGRATION_ROADMAP.md) | 路线图：真实搬钱收尾 → 可观测性/调度器 → 工分制 → 家庭经营 → 阶层与法律 → 王朝 / 征召 |
