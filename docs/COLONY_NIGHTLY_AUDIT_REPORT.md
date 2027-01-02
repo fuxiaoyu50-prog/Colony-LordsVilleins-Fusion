@@ -3,7 +3,7 @@
 - 任务来源：《Colony 夜间自主工作任务 V1.0》（P0 源码审查 → 测试 → 缺陷修复 → 下一阶段规划）
 - 报告作者：自动化执行（DeepSeek-V4.1-Flash / TRAE Agent）
 - 生成时间：2027-01-02（Asia/Shanghai）
-- **总判定：自动化专项测试已通过（27 PASS / 0 FAIL / 6 SKIP），实机回归部分通过；P0 仍不可宣布完成。**
+- **总判定：自动化专项测试已通过（29 PASS / 0 FAIL / 5 SKIP），实机回归 0/1/2/3/5/5b 通过；P0 仍不可宣布完成（30 日与中断/死亡未做）。**
   自检执行过程中发现并修复了两个旧代码遗留的严重缺陷（见第 11 节 E/F）。
 
 ---
@@ -90,7 +90,7 @@ A:\LordsVilleins_Rebuild\.tools\dotnet\dotnet.exe build A:\LordsVilleins_Rebuild
 ```
 
 - 源码提交：`52a95b4`（+ 第三轮自检修复，本地未提交前为工作区改动）
-- DLL SHA256（第三轮实测）：`3E52D9CA4952DA0A73D5FA1A07A7CF1857AA3D801F3E8D73D1EA20342A22D0B3`
+- DLL SHA256（第三轮实测）：`C2A2905C78F2406EBBB7A69E265E9875F085CEA9C70C2A251D1DB326A788AA84`
 - 部署目录：`A:\LordsVilleins_Rebuild\ColonyGame\Game\Mods\ColonyCore`
 - 存档（实测使用）：`...\Saves\Saves\新移民1.rws`（14,252,522 字节，2027-01-01 20:55）
 - 测试开始时间：2027-01-02 01:44（第二次成功启动 01:45:47，自检执行 02:03:56）
@@ -99,7 +99,7 @@ A:\LordsVilleins_Rebuild\.tools\dotnet\dotnet.exe build A:\LordsVilleins_Rebuild
 
 ## 5. 自动化测试结果
 
-**结论：已执行，通过。`[ColonyTest] summary pass=27 fail=0 skip=6 result=PASS`**（2027-01-02 02:03:56，存档 `新移民1.rws`）
+**结论：已执行，通过。`[ColonyTest] summary pass=29 fail=0 skip=5 result=PASS`**（2027-01-02 09:45:11，存档 `新移民1.rws`，DLL `C2A2905C…788AA84`）
 
 已完成的部分：`Source/Colony/SelfTest/ColonySelfTest.cs` 已实现并编译，覆盖：
 
@@ -162,6 +162,7 @@ A:\LordsVilleins_Rebuild\.tools\dotnet\dotnet.exe build A:\LordsVilleins_Rebuild
 | 3 | 正常卖货 | **PASS** | `sell_surplus-429-9 TradeDesk→Household 216.0 committed`（另有 `minted` 实物落地记录），共 3 笔 216/216/108 |
 | 4 | 商队收购 | **未执行** | quicktest 窗口内没有来访商队 |
 | 5 | 交易台资金限制 | **PASS（守恒）** | 浮存 `600 → 60`（三次卖货扣 540）→ `+59.4=119.4` → `+118.8=238.2`，与日志 `pool=` 完全一致，零凭空铸币 |
+| 5b | 跨日结算 + 工资来源 | **PASS（命令行为准）** | 强制日结算：`wage-30-6/7/8` 各 2.5 银，市政 `500→492.5`，`injected_total` 同步增长；`e2` PASS |
 | 6 | 中断任务 | **未执行** | 需要真人操作征召/取消 |
 | 7 | Pawn 死亡 | **未执行** | 需要构造死亡事件 |
 | 8 | 重新读档 | **未执行** | quicktest 退出后未做二次载入 |
@@ -169,7 +170,11 @@ A:\LordsVilleins_Rebuild\.tools\dotnet\dotnet.exe build A:\LordsVilleins_Rebuild
 原始日志见 `C:\Users\Administrator\AppData\LocalLow\Colony Project\Colony\Logs\Player.log`（本次运行），
 旧日志已备份到 `.backup\logs-20270102-selftest\Player.log.before`。
 
-`quicktest` 会在载入存档后数分钟内自行退出，因此**没有跨到第 2 个游戏日**，所以工资 `kind=wage` 与跨日结算仍无实机样本。
+`quicktest` 会在载入存档后数分钟内自行退出，因此**没有自然跨到第 2 个游戏日**。
+跨日结算与工资来源改用"命令行专用的一次性强制结算探测"（`e2`，仅 `-colonyselftest` 触发，跑完还原户内金额字段）取得证据，
+它证明该代码路径在真机内存态下正确，**不等于**自然 tick 跨 30 天稳定。
+
+`e2` 证据：`wage-30-6/7/8` 三笔各 2.5 银（`Municipality → Household`），市政 `500 → 492.5`，支出与入户完全相等。
 
 ---
 
@@ -247,7 +252,7 @@ A:\LordsVilleins_Rebuild\.tools\dotnet\dotnet.exe build A:\LordsVilleins_Rebuild
 |---|---|---|---|
 | **E** | `SettleCashPayment` 双扣：每笔现金付款（缴税/买货）多扣一份、钱凭空消失 | **严重** | **已修**（自检 `b1` 抓出，复测 PASS） |
 | **F** | `OwnershipPolicy` 的 `Map==null` 早退位于个人物品判定之前 → 随身物品产权形同虚设 | **严重** | **已修**（自检 `c1/c2` 抓出，复测 PASS） |
-| N-1 | 商队收购、中断/死亡/读档、跨日结算（工资）**仍无实机证据** | **阻塞验收** | 待补测 |
+| N-1 | 商队收购、中断/死亡/读档**仍无实机证据**（跨日结算已用 `e2` 探测覆盖） | **阻塞验收** | 待补测 |
 | N-2 | 市政 / 教会账户**无出口**（只进不出），长期通胀隐患 | 高 | 未处理（属 P1 议题） |
 | N-3 | 商队/交易台"货被销毁"而非被真的运走（库存与资金不对偶） | 中 | 未处理（设计取舍） |
 | N-4 | 采购/卖盈余仍按"全殖民地库存"决策，不分户（O-5 搭便车） | 中 | 未处理（P1 家庭配额） |

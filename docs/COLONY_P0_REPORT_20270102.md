@@ -156,19 +156,36 @@
 
 - 启动：`Colony.exe -quicktest -colonyselftest`，工作目录 `A:\LordsVilleins_Rebuild\ColonyGame\Game`
 - 载入存档：`新移民1.rws`（14,252,522 字节，2027-01-01 20:55）
-- 部署 DLL SHA256：`3E52D9CA4952DA0A73D5FA1A07A7CF1857AA3D801F3E8D73D1EA20342A22D0B3`
-- 结果：`[ColonyTest] summary pass=27 fail=0 skip=6 result=PASS`
-- 日志无 `Exception / NullReference / XML error / Could not find`；
-  `Harmony 补丁已应用`、`Defs` 正常、`住户区设计器已注册` 均正常输出。
+- 部署 DLL SHA256：`C2A2905C78F2406EBBB7A69E265E9875F085CEA9C70C2A251D1DB326A788AA84`
+- 结果：`[ColonyTest] summary pass=29 fail=0 skip=5 result=PASS`（2027-01-02 09:45:11）
+- 日志无 `NullReference / XML error / Could not find`；Harmony、Defs、住户区设计器均正常输出
+- 注意：首次启动曾因 Vulkan 初始化失败直接退出（与模组无关），重试后正常；这不是代码问题
 
-### 自检覆盖（PASS 27）
+### 自检覆盖（PASS 29）
 
 账本 `a1~a10`（转账/余额夹紧/重复 Commit/Commit 后回滚/重复回滚/回滚后 Commit/ID 唯一/十笔连续/金币折开/微小金额拒绝）、
 在途 `b1~b5`（付款只扣一次/孤儿在途记 `cash_leak`/重复回滚幂等/注销不存在/在途汇总）、
 流水 `d1~d3`（Pending 不被压缩/已结算进日汇总/明细上限只对可清理记录生效）、
 税率与来源 `d4~d6`（0.5/1/1.5/2 → 50/100/150/200；市政为 0 发不出工资；福利只增投放统计）、
-日结算幂等 `e1`（同一天同一户同一类只结一次）、
-产权 `c1~c4,c6`（他人在身上的货 deny / 外部对手方 deny / 本人 allow / 口粮药品豁免 / 空引用安全）。
+日结算幂等 `e1`（同一天同一户同一类只结一次）、**跨日结算 `e2`（见下）**、
+产权 `c1~c6`（他人在身上的货 deny / 外部对手方 deny / 本人 allow / 口粮药品豁免 / 公共物资放行 / 空引用安全）。
+
+### e2：跨日结算与工资来源（本次新增，PASS）
+
+```
+[ColonyTxn] id=wage-30-6 from=Municipality to=Household amount=2.5 committed kind=wage household=1
+[ColonyTxn] id=wage-30-7 from=Municipality to=Household amount=2.5 committed kind=wage household=2
+[ColonyTxn] id=wage-30-8 from=Municipality to=Household amount=2.5 committed kind=wage household=3
+[ColonyInjection] day=1 injected_today=1.8 ... municipality=492.5
+[ColonyTest] id=e2_wage_from_municipality result=PASS wagePaid=7.5 wageTxns=3 households=3 muni=500.0->492.5
+```
+
+结论：**工资只有一条来源（市政），且支出金额与入户金额完全相等（7.5 = 3 × 2.5）**，市政余额同步下降 7.5。
+
+实现方式（务必如实理解）：`quicktest` 数分钟即退出，跨不到真实日边界，所以 `e2` 在
+`-colonyselftest` 会话里通过反射强制调用一次私有 `SettleDay(day+1)`，让**真实家庭**走完整日结算；
+跑完把户内金额字段还原。该探测**只在命令行模式执行**，设置页手动按钮不会触发，避免改动玩家真实存档。
+它证明的是"日结算 + 发工资这条代码路径在真机内存态下行为正确"，**不等于**"自然跨日 30 天稳定"。
 
 ### SKIP 6 及原因
 
