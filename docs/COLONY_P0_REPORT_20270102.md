@@ -312,6 +312,7 @@ b8b7b1d baseline: P0 修复前的可运行版本
 
 - 远端仓库：`fuxiaoyu50-prog/Colony-Mod`（私有）。
 - 第一轮：`b8b7b1d → main`、`7dff50f → fix/p0-economy-integrity` 已推送（上一阶段完成）。
-- 第二轮 `52a95b4`：**推送受阻**。非交互环境下 Git 凭据管理器无法自动提供 GitHub 凭据
-  （`git credential fill` 直接挂起等待 GUI 授权），而「把令牌拼进 URL」的做法被策略判定为凭据暴露而禁止。
-  因此：**提交只在本地分支，PR 未创建**。解除方式见《COLONY_NIGHTLY_AUDIT_REPORT.md》第 12 节。
+- 第二轮 `52a95b4`：**已推送**（`7dff50f..a604a3f` 一起推上去，含第三轮修复与自检）。
+- PR：**未创建**。环境没有 `gh`，用 API 建 PR 需要把令牌放进请求（被策略判定为凭据暴露）。
+  预填对比链接（一次点击即可建 PR）：
+  `https://github.com/fuxiaoyu50-prog/Colony-Mod/compare/main...fix/p0-economy-integrity?expand=1`

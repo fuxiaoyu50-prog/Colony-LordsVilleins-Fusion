@@ -259,7 +259,7 @@ A:\LordsVilleins_Rebuild\.tools\dotnet\dotnet.exe build A:\LordsVilleins_Rebuild
 | N-5 | `OwnershipPolicy` 的 XML 豁免名单只验到"口粮/药品/建材"三档 | 中 | 部分验证（`c4` PASS） |
 | N-6 | `DistributeSaleProceeds` 零调用但保留 | 低 | 有意保留 |
 | N-7 | 30 日长期测试 0 天（`quicktest` 窗口只有数分钟，跨不到第 2 日） | **阻塞验收** | 待安排 |
-| N-8 | 分支未推送、PR 未创建 | 交付缺口 | 待用户授权 |
+| N-8 | 分支已推送（`a604a3f`），PR 尚未创建（环境无 `gh`，API 建 PR 需凭据暴露，已给出预填对比链接） | 交付缺口 | 待一键创建 |
 
 **本轮新发现的两个重大缺陷已修复并复测通过**（详见 P0 报告"四之三"节）。
 它们是**旧代码就存在的**（缺陷 E 在 `7dff50f`，缺陷 F 在 `OwnershipPolicy` 首版），
